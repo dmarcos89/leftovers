@@ -3,8 +3,8 @@
 **A tiny Mac menu bar app that finds the disk space developers leave behind.**
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screens-dark.png">
-  <img src="docs/screens-light.png" alt="Three Leftovers screens: free space with four kinds of leftovers, a list of old worktrees, and a confirmation before deleting">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/menu-bar-dark.png">
+  <img src="docs/menu-bar-light.png" alt="Leftovers open from the Mac menu bar, showing 38 GB free and four kinds of leftovers ready to clean">
 </picture>
 
 It started with a Mac that had 2.5 GB free. The biggest culprit was a 40 GB log file that had already been deleted, but a forgotten database server still had it open. Finder couldn't show it, and neither could the usual disk tools. Leftovers looks for exactly that kind of thing.
@@ -19,6 +19,13 @@ It started with a Mac that had 2.5 GB free. The biggest culprit was a 40 GB log 
 | 🧹 | **Caches & installers**: from a [fixed list](Sources/Core/Caches.swift) of apps and tools | The app or tool that owns it is closed |
 
 Your free space is always in the menu bar, and you get a notification if a ghost file grows past 5 GB.
+
+You pick what goes, and you always see the full list before anything is deleted:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screens-dark.png">
+  <img src="docs/screens-light.png" alt="Three Leftovers screens: free space with four kinds of leftovers, a list of old worktrees, and a confirmation before deleting">
+</picture>
 
 ## Install
 
