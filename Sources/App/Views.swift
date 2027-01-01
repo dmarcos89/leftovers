@@ -97,6 +97,18 @@ struct HomeView: View {
             VStack(spacing: 2) { ForEach(Kind.allCases) { KindRow(model: model, kind: $0) } }
                 .padding(.horizontal, -8).padding(.top, 12)
             Spacer(minLength: 0)
+            if let version = model.update {
+                Button { model.openUpdatePage() } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "arrow.down.circle.fill").foregroundStyle(Color.accentColor)
+                        Text("Version \(version) is available")
+                        Spacer(minLength: 4)
+                        Image(systemName: "arrow.up.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
+                    }.font(.callout)
+                }
+                .buttonStyle(RowButtonStyle()).padding(.horizontal, -8).padding(.bottom, 4)
+                .help("Opens the download page").transition(.opacity)
+            }
             footer
         }
         .padding(16)
@@ -104,7 +116,9 @@ struct HomeView: View {
 
     private var footer: some View {
         HStack(spacing: 8) {
-            if let p = model.progress {
+            if let note = model.updateNote {
+                Text(note)
+            } else if let p = model.progress {
                 ProgressView().controlSize(.small)
                 Text(p).lineLimit(1).truncationMode(.middle)
             } else if model.everScanned {
@@ -125,14 +139,17 @@ struct HomeView: View {
                 Button("Project folders…") { model.go(.setup) }
                 Toggle("Open at login", isOn: Binding(get: { model.opensAtLogin }, set: model.setOpensAtLogin))
                 Divider()
-                // Opens the browser. The app itself never looks for updates on its own.
-                Button("Check for updates…") { NSWorkspace.shared.open(AppModel.releases) }
+                Button("Check for updates…") { Task { await model.checkForUpdatesNow() } }
+                Toggle("Check for updates daily", isOn: $model.checksForUpdates)
                 Text("Version \(AppModel.version)")
                 Divider()
                 Button("Quit Leftovers") { NSApp.terminate(nil) }.keyboardShortcut("q")
             } label: { Image(systemName: "gearshape.fill") }
                 .menuStyle(.button).buttonStyle(IconButtonStyle()).menuIndicator(.hidden).fixedSize()
-                .help("Settings").accessibilityLabel("Settings")
+                .overlay(alignment: .topTrailing) {
+                    if model.update != nil { Circle().fill(Color.accentColor).frame(width: 7, height: 7).allowsHitTesting(false) }
+                }
+                .help("Settings").accessibilityLabel(model.update == nil ? "Settings" : "Settings, update available")
         }
         .font(.callout).foregroundStyle(.secondary)
     }

@@ -36,12 +36,18 @@ final class AppModel: ObservableObject {
     @Published var report = Report()
     @Published var roots: [String] { didSet { UserDefaults.standard.set(roots, forKey: "roots") } }
     @Published var opensAtLogin = SMAppService.mainApp.status == .enabled
+    /// The newest release GitHub told us about, remembered between launches.
+    @Published var latestVersion: String?
+    /// A short answer to "Check for updates…", shown for a few seconds.
+    @Published var updateNote: String?
+    @Published var checksForUpdates: Bool { didSet { UserDefaults.standard.set(checksForUpdates, forKey: "checksForUpdates") } }
 
     private(set) var isPicking = false
     var hideForPicker: () -> Void = {}
     var showAfterPicker: () -> Void = {}
 
     private var busy = false
+    private var lastUpdateAttempt = Date.distantPast
     private var timer: Timer?
     private static let stateFile = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("Leftovers/last-scan.json")
@@ -51,6 +57,8 @@ final class AppModel: ObservableObject {
         let live = preview == nil
         let saved = live ? UserDefaults.standard.stringArray(forKey: "roots") ?? [] : []
         roots = saved
+        latestVersion = live ? UserDefaults.standard.string(forKey: "latestVersion") : nil
+        checksForUpdates = live ? UserDefaults.standard.object(forKey: "checksForUpdates") as? Bool ?? true : false
         screen = preview ?? (saved.isEmpty ? .setup : .home)
         refreshSpace()
         guard live else { return }
@@ -105,6 +113,7 @@ final class AppModel: ObservableObject {
     /// Every ten minutes: free space and ghost files. Once a day: everything.
     private func tick() async {
         refreshSpace()
+        await checkForUpdatesDaily()
         guard !roots.isEmpty, !busy else { return }
         if Date().timeIntervalSince(result.finishedAt) > 86_400 { await scan() } else { await scanGhosts() }
     }
@@ -200,7 +209,6 @@ final class AppModel: ObservableObject {
 
     // MARK: Settings
 
-    static let releases = URL(string: "https://github.com/dmarcos89/leftovers/releases/latest")!
     static let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev"
 
     static func suggestedFolders() -> [String] {
@@ -228,6 +236,38 @@ final class AppModel: ObservableObject {
         roots = folders
         go(.home)
         Task { await scan() }
+    }
+
+    // MARK: Updates
+
+    /// Set only while there is a newer version than the one running.
+    var update: String? { latestVersion.flatMap { Updates.isNewer($0, than: Self.version) ? $0 : nil } }
+
+    func openUpdatePage() { NSWorkspace.shared.open(Updates.page) }
+
+    /// At most once a day. If GitHub can't be reached it stays quiet and tries again an hour later.
+    private func checkForUpdatesDaily() async {
+        let last = UserDefaults.standard.object(forKey: "lastUpdateCheck") as? Date ?? .distantPast
+        guard checksForUpdates, abs(last.timeIntervalSinceNow) > 86_400,
+              abs(lastUpdateAttempt.timeIntervalSinceNow) > 3_600 else { return }
+        _ = await askGitHub()
+    }
+
+    func checkForUpdatesNow() async {
+        updateNote = "Checking for updates…"
+        let reached = await askGitHub()
+        updateNote = !reached ? "Couldn't reach GitHub" : update == nil ? "You have the latest version" : nil
+        try? await Task.sleep(for: .seconds(4))
+        withAnimation(.snappy) { updateNote = nil }
+    }
+
+    private func askGitHub() async -> Bool {
+        lastUpdateAttempt = Date()
+        guard let found = await Updates.latest(current: Self.version) else { return false }
+        withAnimation(.snappy) { latestVersion = found }
+        UserDefaults.standard.set(found, forKey: "latestVersion")
+        UserDefaults.standard.set(Date(), forKey: "lastUpdateCheck")
+        return true
     }
 
     func setOpensAtLogin(_ on: Bool) {

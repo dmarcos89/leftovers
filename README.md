@@ -43,7 +43,9 @@ If you have the [GitHub CLI](https://cli.github.com) set up, Leftovers can also 
 
 ### Updates
 
-Leftovers doesn't look for updates by itself. Choose **Check for updates…** in the gear menu to see the latest version, then install it over the old one. Your settings are kept.
+Once a day, Leftovers checks GitHub for a newer version and shows a small line in its window if there is one. Click it to get the download, then install it over the old one. Your settings are kept.
+
+It never downloads or installs anything by itself. You can turn the daily check off in the gear menu. Version 1.0.0 doesn't have this check, so update that one by hand.
 
 ### Build it yourself
 
@@ -75,7 +77,10 @@ Deleted items **don't go to the Trash**, because that wouldn't free any space. T
 
 ### Privacy
 
-There's no tracking, and no account. The only thing that goes online is the optional pull request check, which asks GitHub about your branch names through your own `gh` login.
+There's no tracking, and no account. Leftovers only goes online for two things:
+
+- **Update check:** once a day it asks GitHub for the newest release. It sends only the app's name and version, though like any website, GitHub sees your IP address. You can turn it off.
+- **Pull request check:** if you use the GitHub CLI, it asks GitHub about your branch names through your own `gh` login.
 
 ## What it can't see
 

@@ -181,5 +181,17 @@ if let g = scanner.ghosts().items.first(where: { $0.process?.pid == holder.proce
 expect(GhostFiles.isSystem("/System/Library/CoreServices/Finder.app/Contents/MacOS/Finder"), "treats Finder as part of macOS")
 expect(GhostFiles.readable(etime: "12-03:04:05") == "12 days" && GhostFiles.readable(etime: "01:04:05") == "1 hour" && GhostFiles.readable(etime: "00:05") == "under a minute", "reads uptimes")
 
+// MARK: Updates
+for (a, b) in [("1.1.0", "1.0.0"), ("1.10.0", "1.9.9"), ("2", "1.9"), ("1.0.0.1", "1.0.0")] {
+    expect(Updates.isNewer(a, than: b) && !Updates.isNewer(b, than: a), "\(a) is newer than \(b)")
+}
+expect(!Updates.isNewer("1.1", than: "1.1.0") && !Updates.isNewer("1.1.0", than: "1.1.0"), "the same version isn't newer")
+expect(!Updates.isNewer("2.0.0-beta", than: "1.0.0") && !Updates.isNewer("2.0.0", than: "dev"), "ignores versions it can't read")
+func answer(_ s: String) -> String? { Updates.version(in: Data(s.utf8)) }
+expect(answer("{\"tag_name\":\"v1.2.3\",\"draft\":false}") == "1.2.3", "reads GitHub's answer")
+for bad in ["", "not json", "{}", "{\"tag_name\":\"<b>9</b>\"}", "{\"tag_name\":\"v\"}", "{\"tag_name\":\"1..2\"}", "{\"tag_name\":\"99999999999999999999.0\"}"] {
+    expect(answer(bad) == nil, "ignores a bad answer: \(bad.isEmpty ? "empty" : bad)")
+}
+
 print("\n\(checks - failures) of \(checks) passed")
 exit(failures == 0 ? 0 : 1)
