@@ -29,7 +29,25 @@ You pick what goes, and you always see the full list before anything is deleted:
 
 ## Install
 
-You need macOS 14 or newer and Apple's Command Line Tools. **You don't need Xcode.**
+**[Download Leftovers](https://github.com/dmarcos89/leftovers/releases/latest/download/Leftovers.dmg)** for macOS 14 or newer, on Apple silicon or Intel.
+
+1. Open the download and drag **Leftovers** onto **Applications**.
+2. Open Leftovers from Applications. macOS will say it couldn't check the app. Click **Done**.
+3. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to Leftovers.
+
+You only approve it once per version. macOS asks because the app isn't signed with a paid Apple Developer account. If you'd rather not approve it, [build it yourself](#build-it-yourself): it's quick, and there's no warning.
+
+Then click the disk icon in your menu bar, pick the folders where you keep your projects and press **Save and scan**. To start it with your Mac, turn on **Open at login** in the gear menu.
+
+If you have the [GitHub CLI](https://cli.github.com) set up, Leftovers can also recognise branches that were squash-merged through a pull request.
+
+### Updates
+
+Leftovers doesn't look for updates by itself. Choose **Check for updates…** in the gear menu to see the latest version, then install it over the old one. Your settings are kept.
+
+### Build it yourself
+
+You need Apple's Command Line Tools, but **not Xcode**.
 
 ```sh
 xcode-select --install   # skip this if you already have them
@@ -40,11 +58,7 @@ cp -R build/Leftovers.app /Applications/
 open /Applications/Leftovers.app
 ```
 
-Pick the folders where you keep your projects and press **Save and scan**. To start it with your Mac, turn on **Open at login** in the gear menu.
-
-If you have the [GitHub CLI](https://cli.github.com) set up, Leftovers can also recognise branches that were squash-merged through a pull request.
-
-It has been tested on macOS 15 with Apple silicon. It builds for Intel Macs too, but nobody has run it on one yet.
+It has been tested on macOS 15 with Apple silicon. The Intel version has only been tried through Rosetta.
 
 ## Is it safe?
 
@@ -74,6 +88,7 @@ There's no tracking, and no account. The only thing that goes online is the opti
 ```sh
 ./build.sh         # builds build/Leftovers.app
 ./build.sh test    # checks the rules
+./build.sh dmg     # builds build/Leftovers.dmg for Apple silicon and Intel
 ```
 
 Print a scan in the terminal, without changing anything:

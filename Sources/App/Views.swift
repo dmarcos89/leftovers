@@ -125,6 +125,10 @@ struct HomeView: View {
                 Button("Project folders…") { model.go(.setup) }
                 Toggle("Open at login", isOn: Binding(get: { model.opensAtLogin }, set: model.setOpensAtLogin))
                 Divider()
+                // Opens the browser. The app itself never looks for updates on its own.
+                Button("Check for updates…") { NSWorkspace.shared.open(AppModel.releases) }
+                Text("Version \(AppModel.version)")
+                Divider()
                 Button("Quit Leftovers") { NSApp.terminate(nil) }.keyboardShortcut("q")
             } label: { Image(systemName: "gearshape.fill") }
                 .menuStyle(.button).buttonStyle(IconButtonStyle()).menuIndicator(.hidden).fixedSize()

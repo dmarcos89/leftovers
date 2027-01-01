@@ -200,6 +200,9 @@ final class AppModel: ObservableObject {
 
     // MARK: Settings
 
+    static let releases = URL(string: "https://github.com/dmarcos89/leftovers/releases/latest")!
+    static let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev"
+
     static func suggestedFolders() -> [String] {
         ["Sites", "Code", "Projects", "Developer", "dev", "src"]
             .map { NSHomeDirectory() + "/" + $0 }.filter(Disk.isDirectory)
